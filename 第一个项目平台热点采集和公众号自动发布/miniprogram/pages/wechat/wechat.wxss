@@ -1,0 +1,11 @@
+.picker-value {
+  border: 1rpx solid #d1d5db;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  margin-bottom: 20rpx;
+  background: #ffffff;
+}
+
+.test-btn {
+  margin-top: 20rpx;
+}

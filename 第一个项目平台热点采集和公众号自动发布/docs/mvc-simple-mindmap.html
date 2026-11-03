@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HotPress 函数调用思维导图（简易版）</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#ffffff;overflow:hidden;}
+  #mindmap{display:block;width:100vw;height:100vh;}
+  .hint{
+    position:fixed;left:12px;bottom:12px;z-index:10;
+    font:12px/1.7 "Microsoft YaHei",ui-sans-serif,sans-serif;color:#4b5563;
+    background:rgba(255,255,255,.92);padding:8px 12px;border:1px solid #e5e7eb;
+    border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.10);max-width:430px;pointer-events:none;
+  }
+  .hint b{color:#2563eb;font-weight:600;}
+</style>
+</head>
+<body>
+<div class="hint">
+  <b>HotPress 函数调用思维导图</b>（离线版）<br>
+  滚轮缩放 · 拖拽平移 · 点击节点圆点折叠/展开 · Ctrl+点击 展开/收起子树
+</div>
+
+<script src="_vendor/d3.min.js"></script>
+<script src="_vendor/markmap-lib@0.15.3.js"></script>
+<script src="_vendor/markmap-view@0.15.3.js"></script>
+
+<svg id="mindmap"></svg>
+
+<script type="text/markdown" id="mmd">
+# HotPress 函数调用思维导图（简易版）
+
+## 入口与装配
+- `uvicorn hotpress.api:app` → `api.py` 挂载 10 个 controller 的 router
+- `scheduler.py` → `pipeline_service.run_scheduled_stage` → `_get_graph().invoke`
+- `python -m hotpress` → `pipeline.run_once` → `collect_service.run_once`
+
+## Controller → Service（查询/管理侧）
+- `controllers/pipeline.py`
+  - `run_pipeline` → `_expand_pipeline_steps` → `pipeline_service.start_job`
+  - `pipeline_status` → `get_job`；`active_pipeline` → `get_active_job`；`resume_pipeline` → `resume_job`
+  - `list_pipeline_platform_states` → `list_platform_states` → `collect_service.get_platform_states`
+  - `resume_pipeline_platform` → `resume_platform` → `collect_service.reset_platform_pause`
+- `controllers/auth.py`：`login` → `verify_credentials` + `create_access_token`
+- `controllers/dashboard.py`：`summary` → `dashboard_service.summary` → `source_repo.dashboard_summary`；`list_activity_dates` → `activity_dates`
+- `controllers/materials.py` → `material_service` → `source_repo.list_materials`；删除 → `management_service` → `management`
+- `controllers/topics.py` → `topic_service` → `topic_repo` + `topic_taxonomy_repo`；`feedback` → `topic_repo.update_topic_feedback`
+- `controllers/articles.py` → `article_service` → `article_repo.list_articles/get_article`；删除 → `management`
+- `controllers/publishes.py` → `publish_service` → `publish_repo.list_publishes`
+- `controllers/tasks.py` → `task_service` → `task_repo.list_tasks`
+- `controllers/profile.py` → `profile_service` → `profile_repo`；`profile_ai_suggest` → `llm.suggest_profile`
+- `controllers/wechat.py` → `wechat_service` → `wechat.get_status / save_config / test_connection`
+
+## 管线主链（Graph → Node → Service）
+- `pipeline_graph.build_graph` → 5 节点 + fail_node
+- `collect_node` → `collect_service.run_once`
+  - → `COLLECTORS[platform].collect`（→ `runner.run_spider` → Scrapy Spider）
+  - → `normalize.NORMALIZERS[platform]` → `source_repo.upsert_rows`
+  - → `config_repo`（平台暂停状态）→ `task_repo.insert_task_run`
+- `analyze_node` → `analysis_service.run_analysis`
+  - → `profile_repo.active_profile_row` + `topic_taxonomy_repo.list_rows`
+  - → `source_repo.list_all / update_analysis_result` → `topic_repo.insert_topic`
+  - → `llm.generate_topic_title` → `filter_log_repo.insert_filter_log` → `task_repo.insert_task_run`
+- `generate_node` → `content_service.run_generation`
+  - → `topic_repo.list_by_statuses` → `article_repo.latest_by_hot_topic`
+  - → `llm.generate_article` → `llm.markdown_to_wechat_html`（模板来自 `prompt_template_repo`）
+  - → `article_repo.insert_article / update_article` → `topic_repo.update_status` → `task_repo.insert_task_run`
+- `gate_node` → `content_service.run_gate`
+  - → `article_repo.list_by_gate_status` → `sensitive_word_repo.list_enabled_words`
+  - → `article_repo.update_article` → `circuit.check_automatic_conditions`
+- `publish_node` → `content_service.run_publish`
+  - → `circuit.ensure_publish_allowed` → `article_repo.list_by_gate_status("passed")`
+  - → `imagegen.generate_cover` → `wechat.submit` → `add_draft` → `_get_access_token`
+  - → `publish_repo.insert_publish_record / update_publish_record` → `task_repo.insert_task_run` → `circuit.check_automatic_conditions`
+- `fail_node` → `task_repo.insert_task_run(status="failed")`
+- 条件边：`route_after_gate`（拦截→回 generate 重生成）、`route_after_fail`（continue_on_error 分叉）
+
+## 公共数据层
+- `repositories/base.py`：`get_engine`（单例）、`fetch_all`（分页）
+- 13 个 repo：source / article / topic / publish / task / profile / config / circuit / filter_log / prompt_template / sensitive_word / topic_taxonomy
+- 所有 SQL 收敛在 repositories，Service 不直接写 SQL
+
+</script>
+
+<script>
+(function () {
+  var mdText = document.getElementById('mmd').textContent;
+  var transformer = new window.markmap.Transformer();
+  var data = transformer.transform(mdText);
+  var mm = window.markmap.Markmap.create('#mindmap', {
+    autoFit: true,
+    duration: 300,
+    maxWidth: 380,
+    colorFreezeLevel: 2,
+    spacingVertical: 9,
+    spacingHorizontal: 110,
+  }, data.root);
+  window.addEventListener('load', function () {
+    setTimeout(function () { try { mm.fit(); } catch (e) {} }, 120);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+.d-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.d-meta {
+  display: flex;
+  align-items: center;
+  margin-top: 14rpx;
+  font-size: 24rpx;
+}
+
+.d-meta .muted {
+  margin-left: 16rpx;
+}
+
+.ops {
+  margin-top: 20rpx;
+}
+
+rich-text {
+  font-size: 28rpx;
+  line-height: 1.8;
+  color: #1f2937;
+}

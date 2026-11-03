@@ -1,0 +1,11 @@
+.task-summary {
+  color: #6b7280;
+  font-size: 24rpx;
+  margin-top: 8rpx;
+}
+
+.error-text {
+  margin-top: 8rpx;
+  color: #dc2626;
+  font-size: 24rpx;
+}

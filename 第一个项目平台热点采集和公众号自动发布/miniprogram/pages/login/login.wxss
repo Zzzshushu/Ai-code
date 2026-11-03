@@ -1,0 +1,25 @@
+.login-page {
+  padding: 160rpx 48rpx 0;
+}
+
+.logo {
+  text-align: center;
+  font-size: 64rpx;
+  font-weight: 700;
+  color: #2563eb;
+  letter-spacing: 4rpx;
+}
+
+.subtitle {
+  text-align: center;
+  color: #6b7280;
+  font-size: 26rpx;
+  margin: 16rpx 0 64rpx;
+}
+
+.env-info {
+  text-align: center;
+  color: #9ca3af;
+  font-size: 22rpx;
+  margin-top: 48rpx;
+}

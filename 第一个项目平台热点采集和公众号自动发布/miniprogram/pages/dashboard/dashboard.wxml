@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="grid">
+    <view class="stat" wx:for="{{stats}}" wx:key="label">
+      <view class="stat-num">{{item.value}}</view>
+      <view class="stat-label">{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">管理入口</view>
+    <view class="links">
+      <view class="link" wx:for="{{['/pages/materials/materials','/pages/publishes/publishes','/pages/tasks/tasks','/pages/profile/profile','/pages/wechat/wechat']}}" wx:key="*this" bindtap="go" data-url="{{item}}">
+        <text>{{['素材库','发布记录','任务记录','账号定位','公众号配置'][index]}}</text>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">近 30 天动态</view>
+    <view wx:if="{{activities.length}}">
+      <view class="row head-row"><text>日期</text><text>素材</text><text>文章</text></view>
+      <view class="row" wx:for="{{activities}}" wx:key="date">
+        <text class="date-text">{{item.date}}</text>
+        <text>{{item.material_count}}</text>
+        <text>{{item.article_count}}</text>
+      </view>
+    </view>
+    <view wx:else class="empty">暂无动态数据，先去「管线」跑一轮吧</view>
+  </view>
+</view>

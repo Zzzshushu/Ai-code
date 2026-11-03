@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="card" wx:if="{{status}}">
+    <view class="card-title">配置状态</view>
+    <view class="row"><text class="muted">是否已配置</text><text class="tag {{status.configured ? 'tag-green' : 'tag-red'}}">{{status.configured ? '已配置' : '未配置'}}</text></view>
+    <view class="row"><text class="muted">AppID</text><text>{{status.app_id || '—'}}</text></view>
+    <view class="row"><text class="muted">AppSecret</text><text>{{status.app_secret_set ? '已设置' : '未设置'}}</text></view>
+    <view class="row"><text class="muted">发布模式</text><text>{{status.publish_mode === 'group' ? '群发' : '草稿箱'}}</text></view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">编辑配置</view>
+    <view class="label">公众号 AppID</view>
+    <input class="input" value="{{appId}}" bindinput="onAppId" />
+    <view class="label">AppSecret（留空表示不修改）</view>
+    <input class="input" password value="{{appSecret}}" bindinput="onAppSecret" />
+    <view class="label">发布模式</view>
+    <picker mode="selector" range="{{['draft', 'group']}}" range-key="{{}}" value="{{publishMode === 'group' ? 1 : 0}}" bindchange="onMode">
+      <view class="picker-value">{{publishMode === 'group' ? '群发（需认证服务号）' : '草稿箱'}}</view>
+    </picker>
+    <view class="label">启用</view>
+    <switch checked="{{enabled}}" bindchange="onEnabled" color="#2563eb" />
+    <view class="btn {{loading ? 'disabled' : ''}}" bindtap="onSave">保存配置</view>
+    <view class="btn btn-ghost test-btn" bindtap="onTest">测试连接</view>
+  </view>
+</view>

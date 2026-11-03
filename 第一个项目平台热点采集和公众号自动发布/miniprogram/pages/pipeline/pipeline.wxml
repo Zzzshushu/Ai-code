@@ -1,0 +1,58 @@
+<view class="page">
+  <!-- 运行配置 -->
+  <view class="card">
+    <view class="card-title">启动管线</view>
+    <view class="label">执行步骤</view>
+    <view class="stage-list">
+      <view
+        class="stage-item {{item.checked ? 'on' : ''}}"
+        wx:for="{{stageList}}"
+        wx:key="key"
+        data-index="{{index}}"
+        bindtap="toggleStage"
+      >{{item.label}}</view>
+    </view>
+    <view class="row-form">
+      <view class="field">
+        <view class="label">采集数量</view>
+        <input class="input" type="number" value="{{limit}}" bindinput="onLimit" />
+      </view>
+      <view class="field">
+        <view class="label">选题数量</view>
+        <input class="input" type="number" value="{{topN}}" bindinput="onTopN" />
+      </view>
+    </view>
+    <view class="label">备注</view>
+    <input class="input" placeholder="可选" value="{{remark}}" bindinput="onRemark" />
+    <view class="btn {{loading ? 'disabled' : ''}}" bindtap="onRun">{{loading ? '启动中…' : '启 动'}}</view>
+  </view>
+
+  <!-- 运行进度 -->
+  <view class="card" wx:if="{{running}}">
+    <view class="card-title">任务 {{running.job_id ? running.job_id.slice(0, 8) : ''}}（{{running.status}}）</view>
+    <view class="progress">
+      <view class="progress-inner" style="width: {{running.progress || 0}}%;"></view>
+    </view>
+    <view class="step" wx:for="{{running.steps}}" wx:key="id">
+      <text>{{item.label}}</text>
+      <text class="tag {{item.status === 'completed' ? 'tag-green' : item.status === 'failed' ? 'tag-red' : item.status === 'running' ? 'tag-blue' : 'tag-gray'}}">{{item.status}}</text>
+    </view>
+    <view wx:if="{{running.error}}" class="error-text">{{running.error}}</view>
+  </view>
+
+  <!-- 平台状态 -->
+  <view class="card">
+    <view class="card-title">采集平台状态</view>
+    <view class="row" wx:for="{{platforms}}" wx:key="platform">
+      <view>
+        <text>{{item.platform}}</text>
+        <text class="tag {{item.paused ? 'tag-red' : 'tag-green'}}">{{item.paused ? '已暂停' : '正常'}}</text>
+      </view>
+      <view class="platform-right">
+        <text class="muted">连续失败 {{item.consecutive_failures}}</text>
+        <text wx:if="{{item.paused}}" class="btn-sm" data-platform="{{item.platform}}" bindtap="onResumePlatform">恢复</text>
+      </view>
+    </view>
+    <view wx:if="{{!platforms.length}}" class="empty">暂无平台状态（请确认后端已启动）</view>
+  </view>
+</view>

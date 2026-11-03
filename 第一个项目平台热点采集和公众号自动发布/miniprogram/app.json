@@ -1,0 +1,37 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/dashboard/dashboard",
+    "pages/pipeline/pipeline",
+    "pages/topics/topics",
+    "pages/articles/articles",
+    "pages/articles/detail",
+    "pages/materials/materials",
+    "pages/publishes/publishes",
+    "pages/tasks/tasks",
+    "pages/profile/profile",
+    "pages/wechat/wechat"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#1f2937",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "HotPress",
+    "backgroundColor": "#f3f4f6"
+  },
+  "tabBar": {
+    "color": "#6b7280",
+    "selectedColor": "#2563eb",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/dashboard/dashboard", "text": "仪表盘" },
+      { "pagePath": "pages/pipeline/pipeline", "text": "管线" },
+      { "pagePath": "pages/topics/topics", "text": "选题" },
+      { "pagePath": "pages/articles/articles", "text": "文章" }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "networkTimeout": {
+    "request": 20000
+  }
+}

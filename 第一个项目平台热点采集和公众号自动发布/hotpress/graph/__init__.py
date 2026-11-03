@@ -1,0 +1,1 @@
+"""LangGraph 编排层：PipelineState 状态图（collect → analyze → generate → gate → publish）。"""

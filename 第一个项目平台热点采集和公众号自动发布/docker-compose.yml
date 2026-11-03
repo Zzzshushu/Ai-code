@@ -1,0 +1,63 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: hotpress
+      MYSQL_USER: hotpress
+      MYSQL_PASSWORD: hotpress
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    # 业务配置统一走 .env（服务器上从 .env.example 复制后修改）；
+    # environment 只覆盖 DB_URL（容器内固定连本 compose 的 MySQL）。
+    env_file:
+      - .env
+    environment:
+      DB_URL: mysql+pymysql://hotpress:hotpress@db:3306/hotpress
+      # 重要：uvicorn 保持单进程。pipeline 快照 _PIPELINE_JOBS 在进程内存中，
+      # 多 worker 会导致 /pipeline/status 轮询失效。
+    volumes:
+      - hotpress_data:/app/data   # LangGraph 检查点 SqliteSaver 持久化（resume_job 依赖）
+    ports:
+      - "8000:8000"
+
+  scheduler:
+    # 定时调度：采集每小时、分析/生成/闸门 05:00-05:20、发布 08:00（与手动管线共用同一张图与检查点）
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "hotpress.scheduler"]
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DB_URL: mysql+pymysql://hotpress:hotpress@db:3306/hotpress
+    volumes:
+      - hotpress_data:/app/data
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+
+volumes:
+  mysql_data:
+  hotpress_data:

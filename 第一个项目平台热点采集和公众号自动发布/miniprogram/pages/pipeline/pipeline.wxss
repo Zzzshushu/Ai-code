@@ -1,0 +1,52 @@
+.stage-list {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 20rpx;
+}
+
+.stage-item {
+  border: 1rpx solid #d1d5db;
+  border-radius: 12rpx;
+  padding: 12rpx 24rpx;
+  margin: 0 16rpx 16rpx 0;
+  color: #6b7280;
+  font-size: 26rpx;
+}
+
+.stage-item.on {
+  border-color: #2563eb;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.row-form {
+  display: flex;
+  justify-content: space-between;
+}
+
+.field {
+  width: 48%;
+}
+
+.step {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #f3f4f6;
+}
+
+.step:last-child {
+  border-bottom: none;
+}
+
+.error-text {
+  margin-top: 16rpx;
+  color: #dc2626;
+  font-size: 24rpx;
+}
+
+.platform-right {
+  display: flex;
+  align-items: center;
+}

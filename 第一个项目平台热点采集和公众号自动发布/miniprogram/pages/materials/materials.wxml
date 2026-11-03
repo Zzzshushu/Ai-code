@@ -1,0 +1,28 @@
+<view class="page">
+  <view class="tabs">
+    <view
+      class="tab {{activeTab === item.key ? 'on' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="switchTab"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="card" wx:for="{{items}}" wx:key="id">
+    <view class="m-title">{{item.title}}</view>
+    <view class="m-meta">
+      <text class="tag">{{item.platform}}</text>
+      <text class="muted" wx:if="{{item.domain}}">{{item.domain}}</text>
+      <text class="muted" wx:if="{{item.match_score}}">匹配 {{item.match_score}}</text>
+    </view>
+    <view class="m-summary" wx:if="{{item.summary}}">{{item.summary}}</view>
+    <view class="ops">
+      <view class="btn-sm btn-danger" data-id="{{item.id}}" data-title="{{item.title}}" bindtap="onDelete">删除</view>
+    </view>
+  </view>
+
+  <view wx:if="{{!items.length && !loading}}" class="empty">暂无素材</view>
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+  <view class="batch-delete" bindtap="onDeleteAll">清空全部素材</view>
+</view>

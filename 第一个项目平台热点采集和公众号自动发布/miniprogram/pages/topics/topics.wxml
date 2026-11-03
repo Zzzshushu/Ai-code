@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="tabs">
+    <view
+      class="tab {{activeTab === item.key ? 'on' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="switchTab"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="card" wx:for="{{items}}" wx:key="id">
+    <view class="topic-title">{{item.title}}</view>
+    <view class="topic-meta">
+      <text class="tag {{item.status === 'candidate' ? 'tag-yellow' : item.status === 'selected' ? 'tag-blue' : item.status === 'generated' ? 'tag-green' : 'tag-gray'}}">{{item.status}}</text>
+      <text class="muted">匹配 {{item.match_score}}</text>
+      <text class="muted">热度 {{item.heat_score}}</text>
+    </view>
+    <view class="topic-reason" wx:if="{{item.recommend_reason}}">{{item.recommend_reason}}</view>
+    <view class="ops">
+      <view wx:if="{{item.status === 'candidate'}}" class="btn-sm" data-id="{{item.id}}" data-feedback="collect" bindtap="onFeedback">收录</view>
+      <view wx:if="{{item.status === 'candidate'}}" class="btn-sm btn-danger" data-id="{{item.id}}" data-feedback="dislike" bindtap="onFeedback">不感兴趣</view>
+      <view wx:if="{{item.status === 'selected' || item.status === 'rejected'}}" class="btn-sm btn-ghost" data-id="{{item.id}}" data-feedback="reset" bindtap="onFeedback">回退候选</view>
+      <view class="btn-sm btn-danger" data-id="{{item.id}}" data-title="{{item.title}}" bindtap="onDelete">删除</view>
+    </view>
+  </view>
+
+  <view wx:if="{{!items.length && !loading}}" class="empty">暂无选题</view>
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+  <view class="batch-delete" bindtap="onDeleteAll">清空全部选题</view>
+</view>

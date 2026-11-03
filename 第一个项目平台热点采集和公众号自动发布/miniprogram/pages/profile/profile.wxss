@@ -1,0 +1,5 @@
+.p-text {
+  max-width: 70%;
+  text-align: right;
+  word-break: break-all;
+}

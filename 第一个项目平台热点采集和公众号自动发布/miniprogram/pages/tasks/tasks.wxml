@@ -1,0 +1,15 @@
+<view class="page">
+  <view class="card" wx:for="{{items}}" wx:key="id">
+    <view class="row">
+      <text>{{item.stage}}</text>
+      <text class="tag {{item.status === 'success' ? 'tag-green' : item.status === 'failed' ? 'tag-red' : 'tag-blue'}}">{{item.statusLabel}}</text>
+    </view>
+    <view class="row"><text class="muted">trace_id</text><text>{{item.trace_id}}</text></view>
+    <view class="row" wx:if="{{item.started_at}}"><text class="muted">开始</text><text>{{item.started_at}}</text></view>
+    <view class="row" wx:if="{{item.finished_at}}"><text class="muted">结束</text><text>{{item.finished_at}}</text></view>
+    <view class="task-summary" wx:if="{{item.output_summary}}">输出：{{item.output_summary}}</view>
+    <view class="error-text" wx:if="{{item.error}}">{{item.error}}</view>
+  </view>
+  <view wx:if="{{!items.length && !loading}}" class="empty">暂无任务记录</view>
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+</view>

@@ -1,0 +1,13 @@
+requests>=2.31
+scrapy>=2.11,<3
+sqlalchemy>=2.0
+apscheduler>=3.10
+pydantic>=2.5
+pydantic-settings>=2.1
+pymysql>=1.1  # MySQL 生产驱动，可选
+fastapi>=0.115   # API 接口
+uvicorn[standard]>=0.30  # API 服务
+pyjwt>=2.8  # JWT 鉴权
+pillow>=10  # AI 封面裁剪与尺寸处理
+langgraph>=0.2,<0.4  # 管线状态图（StateGraph / 检查点 / interrupt）
+langgraph-checkpoint-sqlite>=2,<3  # SqliteSaver 落盘检查点（生产/并发）

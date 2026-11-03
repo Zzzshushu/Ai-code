@@ -1,0 +1,41 @@
+<view class="page" wx:if="{{profile}}">
+  <view class="card">
+    <view class="card-title">当前定位（v{{profile.version}}）</view>
+    <view class="row"><text class="muted">定位</text><text class="p-text">{{profile.mission || '未设置'}}</text></view>
+    <view class="row"><text class="muted">受众</text><text class="p-text">{{profile.audience || '未设置'}}</text></view>
+    <view class="row"><text class="muted">最低匹配分</text><text>{{profile.min_match_score}}</text></view>
+    <view class="row"><text class="muted">领域权重</text><text class="p-text">{{profile.domain_weights ? JSON.stringify(profile.domain_weights) : '{}'}}</text></view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">编辑定位</view>
+    <view class="label">账号定位描述（AI 建议输入）</view>
+    <textarea class="textarea" placeholder="例如：面向后端工程师的深度技术内容公众号…" value="{{suggestText}}" bindinput="onSuggestInput"></textarea>
+    <view class="btn btn-ghost" bindtap="onAiSuggest">AI 生成建议</view>
+
+    <view class="label">定位（mission）</view>
+    <input class="input" data-field="mission" value="{{edit.mission}}" bindinput="onInput" />
+    <view class="label">受众（audience）</view>
+    <input class="input" data-field="audience" value="{{edit.audience}}" bindinput="onInput" />
+    <view class="label">正向关键词（逗号分隔）</view>
+    <input class="input" data-field="includeKeywords" value="{{edit.includeKeywords}}" bindinput="onInput" />
+    <view class="label">排除关键词（逗号分隔）</view>
+    <input class="input" data-field="excludeKeywords" value="{{edit.excludeKeywords}}" bindinput="onInput" />
+    <view class="label">最低匹配分（0-100）</view>
+    <input class="input" type="digit" data-field="minMatchScore" value="{{edit.minMatchScore}}" bindinput="onInput" />
+    <view class="btn {{loading ? 'disabled' : ''}}" bindtap="onSave">{{loading ? '保存中…' : '保存为新版本'}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">历史版本</view>
+    <view class="row" wx:for="{{versions}}" wx:key="id">
+      <view>
+        <text>v{{item.version}}</text>
+        <text class="tag {{item.enabled ? 'tag-green' : 'tag-gray'}}">{{item.enabled ? '启用中' : '历史'}}</text>
+      </view>
+      <view class="btn-sm" wx:if="{{!item.enabled}}" data-version="{{item.version}}" bindtap="onRollback">回滚</view>
+    </view>
+    <view wx:if="{{!versions.length}}" class="empty">暂无版本</view>
+  </view>
+</view>
+<view wx:if="{{loading}}" class="empty">加载中…</view>

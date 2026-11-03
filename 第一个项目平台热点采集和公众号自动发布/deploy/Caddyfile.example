@@ -1,0 +1,5 @@
+# 复制为 Caddyfile 并替换成你的域名。
+# 部署方式见 docs/deploy-cloud.md；Caddy 自动申请/续期 HTTPS 证书。
+hotpress.example.com {
+	reverse_proxy web:80
+}

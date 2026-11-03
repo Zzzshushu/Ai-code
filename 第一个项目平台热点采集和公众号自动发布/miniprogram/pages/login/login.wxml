@@ -1,0 +1,14 @@
+<view class="login-page">
+  <view class="logo">HotPress</view>
+  <view class="subtitle">热点采集 · AI 写作 · 公众号发布</view>
+
+  <view class="card">
+    <view class="label">账号</view>
+    <input class="input" placeholder="默认 admin" value="{{username}}" bindinput="onInputUsername" />
+    <view class="label">密码</view>
+    <input class="input" password placeholder="默认 admin123" value="{{password}}" bindinput="onInputPassword" />
+    <view class="btn {{loading ? 'disabled' : ''}}" bindtap="onLogin">{{loading ? '登录中…' : '登 录'}}</view>
+  </view>
+
+  <view class="env-info">当前接口：{{baseUrl}}（{{env === 'local' ? '本地' : '线上'}}模式）</view>
+</view>

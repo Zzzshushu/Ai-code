@@ -1,0 +1,27 @@
+<view class="page">
+  <view class="card" wx:for="{{items}}" wx:key="id">
+    <view class="row">
+      <text>文章 #{{item.article_id}}</text>
+      <text class="tag {{item.result === 'success' ? 'tag-green' : item.result === 'failed' ? 'tag-red' : 'tag-yellow'}}">{{item.resultLabel}}</text>
+    </view>
+    <view class="row">
+      <text class="muted">类型</text>
+      <text>{{item.publish_type === 'group' ? '群发' : '草稿'}}</text>
+    </view>
+    <view class="row" wx:if="{{item.scheduled_at}}">
+      <text class="muted">计划</text>
+      <text>{{item.scheduled_at}}</text>
+    </view>
+    <view class="row" wx:if="{{item.published_at}}">
+      <text class="muted">发布</text>
+      <text>{{item.published_at}}</text>
+    </view>
+    <view class="row" wx:if="{{item.msg_id}}">
+      <text class="muted">msg_id</text>
+      <text>{{item.msg_id}}</text>
+    </view>
+    <view wx:if="{{item.error_detail}}" class="error-text">{{item.error_detail}}</view>
+  </view>
+  <view wx:if="{{!items.length && !loading}}" class="empty">暂无发布记录</view>
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+</view>

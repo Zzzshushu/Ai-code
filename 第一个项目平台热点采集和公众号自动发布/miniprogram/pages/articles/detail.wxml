@@ -1,0 +1,20 @@
+<view class="page" wx:if="{{article}}">
+  <view class="card">
+    <view class="d-title">{{article.titleText}}</view>
+    <view class="d-meta">
+      <text class="tag {{article.gate_status === 'passed' ? 'tag-green' : article.gate_status === 'blocked' ? 'tag-red' : 'tag-yellow'}}">{{article.statusLabel}}</text>
+      <text class="muted">版本 {{article.version}}</text>
+      <text class="muted" wx:if="{{article.quality_score}}">质量 {{article.quality_score}}</text>
+    </view>
+    <view class="ops">
+      <view class="btn-sm btn-danger" bindtap="onDelete">删除</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">正文</view>
+    <rich-text nodes="{{htmlNodes}}"></rich-text>
+  </view>
+</view>
+
+<view wx:if="{{loading}}" class="empty">加载中…</view>

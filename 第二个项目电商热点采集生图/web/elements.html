@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>爆款元素 · HotShot</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  .dims{display:flex;flex-direction:column;gap:16px;margin-top:14px}
+  .dim h3{margin:0 0 8px;font-size:14px;display:flex;gap:8px;align-items:baseline}
+  .dim h3 span{color:#98a2b3;font-size:11px;font-weight:400}
+  .row-el{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .row-el .nm{width:92px;flex:none;text-align:right;font-size:13px;color:#344054}
+  .bar{position:relative;flex:1 1 auto;min-width:120px;height:22px;background:#eef2f7;border:1px solid #e4e7ec;border-radius:6px;overflow:hidden}
+  .bar i{position:absolute;left:0;top:0;bottom:0;min-width:2px;background:linear-gradient(90deg,#2563eb,#60a5fa)}
+  .bar.lead i{background:linear-gradient(90deg,#d97706,#f59e0b)}
+  .bar em{position:absolute;right:8px;top:0;line-height:22px;font-style:normal;font-size:11px;color:#475467}
+  .exs{display:flex;gap:4px;flex:none}
+  .exs img{width:30px;height:30px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb;cursor:zoom-in}
+  .sumcard{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.8;color:#713f12}
+  .prog{height:8px;background:#f2f4f7;border-radius:99px;overflow:hidden;margin:8px 0}
+  .prog i{display:block;height:100%;background:#2563eb;width:0;transition:width .3s}
+  .stack label{display:block;font-size:12px;color:#667085;margin:8px 0 4px}
+  .stack select,.stack input{width:100%;padding:6px 10px;border:1px solid #d0d5dd;border-radius:8px;font-size:13px;box-sizing:border-box;background:#fff}
+  .suit-item{border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;margin-bottom:8px}
+  .suit-item .top{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+  .fit-yes{color:#047857;font-weight:700}.fit-no{color:#b91c1c;font-weight:700}
+  .orig{width:100%;border-radius:10px;border:1px solid #e5e7eb;margin-bottom:8px}
+  .kvs{font-size:12px;color:#667085;line-height:1.7;margin-bottom:6px}
+  .dimb{display:flex;gap:16px;align-items:flex-start}
+  .dimb .bars{flex:1 1 auto;min-width:0;display:block}      /* 显式 block：防止被外层 flex 当成一行排开 */
+  .dimb .bars .row-el{display:flex;align-items:center;gap:10px}
+  .pie{flex:none;width:110px}
+  .pie svg{display:block;margin:0 auto;width:74px;height:74px}
+  .lgs{margin-top:4px}
+  .lgs .lg{display:flex;align-items:center;gap:5px;font-size:11px;color:#475467;line-height:1.6}
+  .lgs .lg i{width:9px;height:9px;border-radius:2px;flex:none;display:inline-block}
+  .lgs .lg b{margin-left:auto;color:#344054}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ HotShot 生图工作台</h1>
+  <nav>
+    <a href="index.html">原图</a>
+    <a href="pick.html">选品推荐</a>
+    <a href="gen.html">产图</a>
+    <a href="elements.html" class="active">爆款元素</a>
+    <a href="trend.html">热度曲线</a>
+    <a href="prompts.html">提示词模板</a>
+    <a href="schedules.html">定时任务</a>
+    <a href="settings.html">设置</a>
+  </nav>
+  <div class="badges" id="badges"></div>
+</header>
+
+<div class="layout">
+  <main>
+    <div class="card">
+      <h2>🔥 爆款元素看板</h2>
+      <div class="toolbar">
+        <label>模板
+          <select id="b-profile" title="鞋类与奢侈品的元素维度不同，换模板要重新分析">
+            <option value="shoes">鞋类爆款</option>
+            <option value="luxury">奢侈品（元素下沉）</option>
+          </select>
+        </label>
+        <label>品类 <input type="text" id="b-category" value="女鞋" style="width:110px"></label>
+        <label>样本数 <input type="number" id="b-limit" value="100" min="1" max="500" style="width:84px"></label>
+        <label class="check"><input type="checkbox" id="b-force"> 重算已分析</label>
+        <label class="check" title="关键词搜出来的维修/翻新/租赁等条目会污染统计">
+          <input type="checkbox" id="b-nonoise" checked> 排除维修/翻新等服务类</label>
+        <label title="价格靠「补价」流程填，未知价格的不参与筛选">价格 ¥
+          <input type="number" id="b-minprice" placeholder="不限" min="0" style="width:76px"> ~
+          <input type="number" id="b-maxprice" placeholder="不限" min="0" style="width:76px">
+        </label>
+        <button class="run mini-run" id="btn-analyze">开始分析</button>
+        <button class="mini" id="btn-refresh">刷新看板</button>
+        <button class="mini" id="btn-csv">导出 CSV</button>
+        <button class="mini" id="btn-json">导出 JSON</button>
+        <span class="count" id="b-count"></span>
+      </div>
+      <div class="toolbar" style="border-top:1px dashed #e4e7ec;padding-top:10px;margin-top:2px">
+        <span class="count">常用品类：</span>
+        <span id="b-presets"></span>
+      </div>
+      <div class="toolbar" style="border-top:1px dashed #e4e7ec;padding-top:12px;margin-top:2px">
+        <label>数据源
+          <select id="p-source">
+            <option value="jd_union" selected>京东联盟（实时热销榜）</option>
+            <option value="taobao_union">淘宝客（官方物料搜索）</option>
+          </select>
+        </label>
+        <label>采集数量 <input type="number" id="p-limit" value="100" min="1" max="500" style="width:84px"></label>
+        <label id="p-sort-label">排序
+          <select id="p-sort">
+            <option value="sales">销量从高到低（与热度快照一致）</option>
+            <option value="default">综合排序</option>
+          </select>
+        </label>
+        <label class="check" title="勾上就按奢侈品采集（奢侈品模板 + 价格 ≥¥1000）">
+          <input type="checkbox" id="p-lux"> 奢侈品</label>
+        <button class="run mini-run" id="btn-pipeline">▶ 一键：采集并分析</button>
+        <button class="mini no" id="btn-stop">停止</button>
+        <span class="count">品类复用上方「品类」框；采集 + 下载图片 + 逐图分析自动完成，数量自选</span>
+      </div>
+      <div class="prog" id="prog" style="display:none"><i></i></div>
+      <div class="thint" id="prog-txt"></div>
+      <div class="thint tip">
+        取该品类热度靠前的商品逐图抽元素（配色 / 鞋型 / 鞋头 / 鞋底 / 材质 / 装饰 / 穿脱 / 风格），
+        再看它们最集中的取值——这就是「爆款共同点」。已分析过的商品会跳过，重复点不重复花钱。
+        默认按<b>销量序</b>采集，与「热度曲线」页同一批商品，两张看板可直接对照。
+        选<b>京东联盟</b>时走官方实时热销榜（「时尚生活」榜，含鞋），品类按类目/标题筛；
+        榜单口径可选 2 小时榜 / 高佣榜 / 24 小时榜。
+        <br>模板选<b>奢侈品</b>时换成奢侈品专属维度（品类 / 廓形 / 品牌印记 / 材质 / 配色 / 五金 / 图案 / 风格）；它是<b>在当前品类上叠奢侈属性</b>（品类「女鞋」→ 常用词「轻奢女鞋 / 名牌女鞋」），而不是脱离品类去搜泛奢侈品——那样出来的包袋配饰跟原图品类对不上。
+        用于看奢侈品款的共同点、再用右侧评估它们能否下沉到你的原图上。
+      </div>
+      <div class="sumcard" id="summary">正在加载…</div>
+      <div class="dims" id="dims"></div>
+    </div>
+  </main>
+
+  <aside>
+    <section class="card">
+      <h2>🎯 元素适配性评估</h2>
+      <div class="thint tip">选一个商品的原图，判断上面这些热门爆款元素「是否适合加到这张原图上」。</div>
+      <div class="stack">
+        <label>商品</label>
+        <select id="s-product"><option value="">（还没有已分析商品）</option></select>
+        <label class="check" style="margin-top:8px"><input type="checkbox" id="s-force"> 重新评估（忽略缓存）</label>
+      </div>
+      <button class="run mini-run" id="btn-suit" style="margin-top:10px">评估适配性</button>
+      <div id="suit-out"></div>
+    </section>
+  </aside>
+</div>
+
+<script src="common.js"></script>
+<script src="elements.js"></script>
+</body>
+</html>

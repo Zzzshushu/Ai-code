@@ -1,0 +1,22 @@
+.env
+.env.*
+!.env.example
+output/
+__pycache__/
+*.pyc
+hotshot.db*
+*.log
+data-db/
+data/trends/
+# 登录态 Cookie 与浏览器用户目录（等同登录凭证，绝不入库）
+data/cookies/
+.selenium_profile/
+.edge-profile/
+.tools/
+resume/
+tmp/
+.resume_page1.png
+.tmp_resume.patch
+probe.txt
+hotshot-deploy.tgz
+hs-patch.tgz

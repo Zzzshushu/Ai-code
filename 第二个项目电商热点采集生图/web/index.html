@@ -1,0 +1,538 @@
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HotShot 生图工作台</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header>
+  <h1>⚡ HotShot 生图工作台</h1>
+  <nav>
+    <a href="index.html" class="active">原图</a>
+    <a href="pick.html">选品推荐</a>
+    <a href="gen.html">产图</a>
+    <a href="elements.html">爆款元素</a>
+    <a href="trend.html">热度曲线</a>
+    <a href="prompts.html">提示词模板</a>
+    <a href="schedules.html">定时任务</a>
+    <a href="settings.html">设置</a>
+  </nav>
+  <div class="badges" id="badges"></div>
+</header>
+
+<div class="layout">
+  <main>
+    <div class="toolbar" style="margin-bottom:10px">
+      <label class="check"><input type="checkbox" id="f-onlyimg" checked=""> 只看有图的商品</label>
+      <button class="mini no" id="btn-purge" type="button">一键删除采集数据</button>
+      <button class="mini" id="btn-rescore" type="button"
+              title="按佣金/销量/卖点条数重算全部商品的选品分：不调模型、不花钱。改过算式或佣金后补数据时用">重算选品分</button>
+      <label>品类
+        <select id="f-cat"><option value="">全部</option></select>
+      </label>
+      <label>适用性别
+        <select id="f-gender"><option value="">全部</option></select>
+      </label>
+      <label>细分品类
+        <select id="f-sub"><option value="">全部</option></select>
+      </label>
+      <label>平台
+        <select id="f-platform"><option value="">全部</option></select>
+      </label>
+      <label>排序
+        <select id="f-sort">
+          <option value="default">默认（有图优先）</option>
+          <option value="price_asc">价格 低→高</option>
+          <option value="price_desc">价格 高→低</option>
+          <option value="sales_desc">销量 高→低</option>
+          <option value="rank_asc">榜位 前→后</option>
+          <option value="revenue_desc">佣金规模 高→低（同源内可比）</option>
+          <option value="rate_desc">佣金率 高→低</option>
+          <option value="score_desc">选品分 高→低</option>
+        </select>
+      </label>
+      <label>选品分 ≥ <input type="number" id="f-minscore" min="0" step="1" placeholder="0" style="width:64px"
+              title="只显示选品分不低于它的商品（0 = 不筛）。没算过分的商品不算达标——和生图阶段的跳过判定一致。"></label>
+      <span class="count" id="p-count"></span>
+    </div>
+    <div class="grid" id="products"></div>
+  </main>
+
+  <aside>
+    <section class="card">
+      <h2>▶ 运行管线</h2>
+      <form id="runform">
+        <div class="row">
+          <label>数据源</label>
+          <select id="f-source"><option value="jd_union" selected>京东联盟</option><option value="taobao_union">淘宝客</option></select>
+        </div>
+        <div class="row">
+          <label>商品数上限</label>
+          <input type="number" id="f-limit" min="1" max="20" value="3">
+        </div>
+        <label class="check"><input type="checkbox" id="f-autoscene" checked=""> 让模型自动选场景（推荐）</label>
+        <div class="row">
+          <label>场景（多选，关闭自动选场景时用）</label>
+          <div class="scenes" id="f-scenes"><label><input type="checkbox" value="home" checked=""> 家居场景</label><label><input type="checkbox" value="outdoor"> 户外自然场景</label><label><input type="checkbox" value="studio" checked=""> 高级影棚</label><label><input type="checkbox" value="festival"> 节日促销氛围</label><label><input type="checkbox" value="white"> 纯白底主图</label><label><input type="checkbox" value="lifestyle"> 生活方式</label></div>
+        </div>
+        <div class="row">
+          <label>生图模型</label>
+          <select id="f-model"><option value="">默认（Qwen/Qwen-Image）</option><option value="Kwai-Kolors/Kolors">Kwai-Kolors/Kolors ¥0.00</option><option value="Tongyi-MAI/Z-Image-Turbo">Tongyi-MAI/Z-Image-Turbo ¥0.10</option><option value="Qwen/Qwen-Image">Qwen/Qwen-Image ¥0.30</option><option value="Tongyi-MAI/Z-Image">Tongyi-MAI/Z-Image ¥0.30</option></select>
+        </div>
+        <div class="row">
+          <label>品类（平台采集 / 爆款分析用）</label>
+          <input type="text" id="f-category" value="女鞋">
+        </div>
+        <div class="row">
+          <label>需求描述</label>
+          <textarea id="f-desc" rows="2" placeholder="例：厚底休闲女鞋，ins 简约风，适合日常通勤"></textarea>
+        </div>
+        <label class="check"><input type="checkbox" id="f-creative" checked=""> 借鉴式创作：自动采集平台爆款参考图，结合描述生成新图</label>
+        <div class="row">
+          <label>出稿数（借鉴式=本轮总图数；手动场景=每场景版数）</label>
+          <select id="f-variants">
+            <option value="1">1 版（默认构图）</option>
+            <option value="2" selected="">2 版</option>
+            <option value="3">3 版</option>
+            <option value="4">4 版</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="f-trend" checked=""> 分析品类爆款特点并注入提示词</label>
+        <label class="check"><input type="checkbox" id="f-clean"> 擦除参考图包装文字（默认关：原图只作参考）</label>
+        <div style="height:10px"></div>
+        <button class="run" id="btn-run" type="submit">开始运行</button>
+        <button class="mini no" id="btn-stop" type="button" style="display:none">停止采集/生图</button>
+        <div class="prog" id="prog"></div>
+        <div class="errbox" id="errbox" style="display: none;"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>📈 品类爆款特点</h2>
+      <div id="trend" class="trendbox"></div>
+    </section>
+    <section class="card">
+      <h2>⚠ 预算与告警</h2>
+      <div id="guard" class="guardbox"></div>
+    </section>
+    <section class="card">
+      <h2>💰 成本与缓存</h2>
+      <div id="costs" class="guardbox"></div>
+    </section>
+    <section class="card">
+      <h2>📋 最近任务</h2>
+      <table>
+        <thead><tr><th>阶段</th><th>状态</th><th>时间</th></tr></thead>
+        <tbody id="tasks"></div>
+
+<div id="lightbox" onclick="if(event.target===this)hideLightbox()">
+  <img id="lb-img" src="" alt="">
+  <div class="meta" id="lb-meta"></div>
+  <pre id="lb-prompt"></pre>
+  <div class="close"><span onclick="hideLightbox()">关闭</span></div>
+</div>
+
+<script src="common.js"></script>
+<script>
+
+let state = { running: false };
+
+async function loadProducts() {
+  const only = $("#f-onlyimg").checked ? "true" : "false";
+  const sort = $("#f-sort").value || "default";
+  const cat = $("#f-cat").value || "";
+  const sub = $("#f-sub").value || "";
+  const gender = $("#f-gender").value || "";
+  const platform = $("#f-platform").value || "";
+  // 空/非法一律当 0（不筛）：接口的 min_score 是 float，传空串会 422，页面会静默炸掉
+  const rawMin = Number($("#f-minscore").value.trim() || 0);
+  const minScore = Number.isFinite(rawMin) && rawMin > 0 ? rawMin : 0;
+  const list = await (await fetch(`/api/products?limit=100&with_images=${only}&sort=${sort}&category=${encodeURIComponent(cat)}&sub=${encodeURIComponent(sub)}&gender=${encodeURIComponent(gender)}&platform=${encodeURIComponent(platform)}&min_score=${minScore}`)).json();
+  if (!Array.isArray(list)) {
+    $("#p-count").textContent = "";
+    $("#products").innerHTML = `<div class="empty">加载失败：请检查筛选条件（选品分要填数字）。</div>`;
+    return;
+  }
+  $("#p-count").textContent = list.length ? `${list.length} 个商品` : "";
+  $("#products").innerHTML = list.length
+    ? list.map(renderProduct).join("")
+    : `<div class="empty">${$("#f-onlyimg").checked
+        ? "还没有下载过图片的商品。先在右侧「运行管线」跑一轮，或去「爆款元素」页点「一键：采集并分析」。"
+        : "还没有商品数据，先在右侧「运行管线」跑一轮。"}</div>`;
+}
+
+$("#f-onlyimg").addEventListener("change", loadProducts);
+$("#f-sort").addEventListener("change", loadProducts);
+$("#f-cat").addEventListener("change", () => { refreshSubs(); loadProducts(); });
+$("#f-sub").addEventListener("change", loadProducts);
+$("#f-gender").addEventListener("change", loadProducts);
+$("#f-platform").addEventListener("change", loadProducts);
+$("#f-minscore").addEventListener("change", loadProducts);
+(async () => {
+  const gs = await (await fetch("/api/genders")).json().catch(() => []);
+  $("#f-gender").innerHTML = `<option value="">全部</option>` +
+    gs.map(g => `<option value="${esc(g.name)}">${esc(g.name)}（${g.count}）</option>`).join("");
+})();
+async function refreshSubs() {
+  const cat = $("#f-cat").value || "";
+  const subs = await (await fetch("/api/subcategories?category=" + encodeURIComponent(cat))).json().catch(() => []);
+  $("#f-sub").innerHTML = `<option value="">全部</option>` +
+    subs.filter(s => s.name !== "其他").map(s => `<option value="${esc(s.name)}">${esc(s.name)}（${s.count}）</option>`).join("");
+}
+refreshSubs();
+// 平台下拉：佣金规模只在同源内可比，所以排序前得能筛出单一平台
+(async () => {
+  const ps = await (await fetch("/api/platforms")).json().catch(() => []);
+  $("#f-platform").innerHTML = `<option value="">全部平台</option>` +
+    ps.map(p => `<option value="${esc(p.name)}">${esc(srcName(p.name))}（${p.count}）</option>`).join("");
+})();
+// 品类分类下拉：从已采集数据里取，带数量
+(async () => {
+  const cats = await (await fetch("/api/categories")).json().catch(() => []);
+  $("#f-cat").innerHTML = `<option value="">全部品类</option>` +
+    cats.map(c => `<option value="${esc(c.category)}">${esc(c.category)}（${c.count}）</option>`).join("");
+})();
+$("#btn-stop").addEventListener("click", stopRun);
+$("#btn-purge").addEventListener("click", purgeProducts);
+$("#btn-rescore").addEventListener("click", rescoreSelection);
+
+// 没有直链时的兑底：拿标题去对应平台搜（仅限支持的平台）
+function searchUrl(p) {
+  const q = encodeURIComponent((p.title || "").slice(0, 40));
+  if (!q) return "";
+  if (p.platform === "jd") return `https://search.jd.com/Search?keyword=${q}&enc=utf-8`;
+  if (p.platform === "taobao") return `https://s.taobao.com/search?q=${q}`;
+  return "";
+}
+
+function revenueLine(p) {
+  const r = p.revenue || {};
+  const parts = [];
+  if (r.commission_yuan != null) parts.push(`单件佣金 ${money(r.commission_yuan)}`);
+  if (r.rate_pct != null) parts.push(`佣金率 ${r.rate_pct}%`);
+  if (r.scale_yuan != null) parts.push(`${r.volume_basis} ${r.volume} → 约 ${money(r.scale_yuan)}`);
+  if (r.scale_is_proxy) parts.push("（代理口径：该源不返回销量）");
+  return parts.join(" · ");
+}
+
+// 选品分：按 hotshot/selection.py 的算式算（佣金规模 0.65 + 佣金率 0.20 + 卖点 0.15，再乘同价位竞品密度折扣）。
+// 悬停看分项明细，改设置页阈值前先在这里看实际分布。
+function scoreBadge(p) {
+  if (p.match_score == null) {
+    return `<span class="tag" title="还没跑过「分析」阶段，没有选品分">未评分</span>`;
+  }
+  const s = p.selection || {}, f = s.factors || {}, inp = s.inputs || {}, w = s.weights || {};
+  const pct = v => `${Math.round(v * 100)}%`;
+  const lines = [`选品分 ${p.match_score.toFixed(1)} / 100（算式 v${s.version ?? "?"}）`];
+  if (f.scale != null) lines.push(`· 佣金规模 ${pct(f.scale)}（权重 ${w.scale}）：约 ${money(inp.scale_yuan)}（单件佣金 × 销量代理）`);
+  if (f.rate != null) lines.push(`· 佣金率 ${pct(f.rate)}（权重 ${w.rate}）：${inp.rate_pct}%`);
+  if (f.points != null) lines.push(`· 卖点丰富度 ${pct(f.points)}（权重 ${w.points}）：${inp.selling_points} 条`);
+  if (s.crowding_factor != null) {
+    const all = inp.category_candidates ?? inp.candidates;
+    const basis = inp.crowding_basis === "category" ? "（该件缺价，退回品类口径）" : "";
+    lines.push(`· 竞品密度折扣 ×${s.crowding_factor}：同价位 ${inp.candidates} 件 / 同品类 ${all} 件${basis}`);
+  }
+  if (s.note) lines.push(`⚠ ${s.note}`);
+  const tip = esc(lines.join("\n")).replace(/"/g, "&quot;");
+  return `<span class="tag score" title="${tip}">选品分 ${p.match_score.toFixed(1)}</span>`;
+}
+
+function renderProduct(p) {
+  const imgs = p.images.map(img => {
+    const figs = [];
+        const src = img.source_url || "";
+    if (img.url) figs.push(`<figure><img src="${imgUrl(img.url, p.collection_date || p.id)}" loading="lazy" onclick="zoom(this,'原图 · ${esc(p.site || srcName(p.platform))}')" onerror="retryImg(this)"><figcaption><span class="tag raw">原图</span> <span class="src" title="${esc(src)}">来源 ${esc(p.site || srcName(p.platform))}</span></figcaption></figure>`);
+    if (img.clean_url) figs.push(`<figure><img src="${img.clean_url}" loading="lazy" onclick="zoom(this,'擦字参考图')"><figcaption class="tag clean">擦字</figcaption></figure>`);
+    return figs.join("");
+  }).join("") || `<div class="note">无图片</div>`;
+
+  return `<section class="pcard">
+    <div class="head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+    <p class="title">#${p.rank ?? "-"} ${esc(p.title)} ${scoreBadge(p)}</p>
+    <button class="mini no" style="flex:none" title="删除这个商品及其图片（含快照、元素、已生成图）"
+            onclick="deleteProduct(${p.id}, this)">删除</button>
+    <p class="meta">来源 ${esc(p.site || srcName(p.platform))} · ${p.price != null ? money(p.price) : "价格-"} · ${esc(p.category || "-")}${p.sales != null ? ` · 销量 ${p.sales}` : ""}
+    </p></div>
+    ${revenueLine(p) ? `<p class="meta">佣金：${revenueLine(p)}</p>` : ""}
+    ${p.url ? `<p class="meta">商品链接：<a href="${esc(p.url)}" target="_blank" rel="noopener">打开原商品页 ↗</a></p>` : (searchUrl(p) ? `<p class="meta">商品链接：<a href="${esc(searchUrl(p))}" target="_blank" rel="noopener">去平台搜这件商品 ↗</a>（该数据源未返回直链，用标题搜）</p>` : `<p class="meta">商品链接：无</p>`)}
+    <div class="imgs">${imgs}</div>
+  </section>`;
+}
+
+async function loadPricing() {
+  // 价目表 + 设置页默认值：表单初值由「设置」页决定，未设置时回退 .env/内置默认
+  const [cfg, se] = await Promise.all([
+    (await fetch("/api/pricing")).json(),
+    (await fetch("/api/settings")).json().catch(() => ({})),
+  ]);
+  $("#f-model").innerHTML =
+    `<option value="">默认（${esc(cfg.image_model)}）</option>` +
+    cfg.table.map(t => `<option value="${esc(t.model)}">${esc(t.model)} ${money(t.price)}</option>`).join("");
+  if (se.default_model) $("#f-model").value = se.default_model;
+  $("#f-source").innerHTML = (cfg.sources || []).map(s => {
+    const name = typeof s === "string" ? s : s.name;
+    const tag = typeof s === "string" ? (s ? "" : "（未配置）")
+      : s.paused ? "（已暂停）" : (s.available ? "" : "（未配置）");
+    return `<option value="${esc(name)}">${esc(srcName(name))}${tag}</option>`;
+  }).join("");
+  if (se.default_source && [...$("#f-source").options].some(o => o.value === se.default_source)) {
+    $("#f-source").value = se.default_source;
+  }
+  if (se.default_category) $("#f-category").value = se.default_category;
+  if (se.default_limit != null) $("#f-limit").value = se.default_limit;
+  if (se.default_variants != null) $("#f-variants").value = String(se.default_variants);
+  $("#f-autoscene").checked = se.auto_scene !== false;
+  const picked = se.default_scenes || ["home", "studio"];
+  $("#f-scenes").innerHTML = cfg.scenes.map(s =>
+    `<label><input type="checkbox" value="${s.key}" ${picked.includes(s.key) ? "checked" : ""}> ${esc(s.label)}</label>`).join("");
+}
+
+async function loadTasks() {
+  const list = await (await fetch("/api/tasks?limit=12")).json();
+  $("#tasks").innerHTML = list.map(t => {
+    const when = t.started_at ? t.started_at.slice(5,16) : "-";
+    return `<tr><td>${esc(t.stage)}</td><td><span class="tag ${t.status}">${t.status}</span></td><td>${when}</td></tr>`;
+  }).join("") || `<tr><td colspan="3" class="empty">暂无记录</td></tr>`;
+}
+
+
+async function loadGuard() {
+  const g = await (await fetch("/api/guard")).json();
+  const u = g.usage;
+  const pct = u.limit_count ? Math.min(100, Math.round(u.count / u.limit_count * 100)) : 0;
+  const cpct = u.limit_cost ? Math.min(100, Math.round(u.cost / u.limit_cost * 100)) : 0;
+  const alerts = await (await fetch("/api/alerts?limit=6")).json();
+  const rows = alerts.map(a => {
+    const when = (a.created_at || "").slice(5, 16);
+    const ack = a.acknowledged
+      ? `<span class="tag ok">已确认</span>`
+      : `<button class="mini" onclick="ackAlert(${a.id})">确认</button>`;
+    return `<div class="alert-item level-${esc(a.level)}${a.acknowledged ? " acked" : ""}">`
+      + `<span>${esc(when)} ${esc(a.message)}</span>${ack}</div>`;
+  }).join("");
+  $("#guard").innerHTML =
+    `<div class="kv">今日生图 <b>${u.count}</b>/${u.limit_count} 张 · 花费 <b>${money(u.cost)}</b>/${money(u.limit_cost)}</div>` +
+    `<div class="meter"><i style="width:${pct}%"></i></div>` +
+    `<div class="meter cost"><i style="width:${cpct}%"></i></div>` +
+    (g.breaker.state === "open"
+      ? `<div class="alert-item level-error"><span><b>生图已熔断</b>：${esc(g.breaker.reason || "连续失败")}</span>`
+        + `<button class="mini" onclick="resetBreaker()">重置</button></div>`
+      : "") +
+    (rows || `<div class="empty" style="margin-top:6px">暂无告警</div>`);
+}
+
+async function ackAlert(id) {
+  await fetch(`/api/alerts/${id}/ack`, {method: "POST"});
+  await loadGuard();
+}
+
+async function resetBreaker() {
+  await fetch("/api/breaker/reset", {method: "POST"});
+  await loadGuard();
+}
+
+
+async function loadTrends() {
+  const list = await (await fetch("/api/trends")).json();
+  const box = $("#trend");
+  if (!list.length) {
+    box.innerHTML = `<div class="empty">还没有分析结果，运行管线时勾选「分析品类爆款特点」</div>`;
+    return;
+  }
+  const item = list[0];
+  const styles = item.styles || [];
+  const colors = item.colors || [];
+  const selling = item.selling || [];
+  box.innerHTML =
+    `<div class="sum">${esc(item.category)}：${esc(item.summary || "—")}</div>` +
+    `<div class="kv">风格：${esc(styles.join("、") || "—")} · 配色：${esc(colors.join("、") || "—")}</div>` +
+    `<div class="kv">卖点方向：${esc(selling.join("；") || "—")}</div>` +
+    `<div class="tags">${styles.map(s => `<span>${esc(s)}</span>`).join("")}</div>`;
+}
+
+async function loadCosts() {
+  const c = await (await fetch("/api/costs")).json();
+  const t = c.total || {}, td = c.today || {}, review = c.review || {};
+  const pct = Math.round((t.hit_rate || 0) * 100);
+  const daily = c.daily || [];
+  const maxCost = Math.max(...daily.map(d => d.cost || 0), 0.01);
+  const bars = daily.map(d => {
+    const h = Math.max(4, Math.round((d.cost || 0) / maxCost * 42));
+    return `<div class="daybar" title="${d.date}：${d.assets} 张 · ${money(d.cost)}（命中 ${d.cached} 张）">`
+      + `<i style="height:${h}px"></i><span>${esc(d.date.slice(3))}</span></div>`;
+  }).join("");
+  const models = (c.by_model || []).slice(0, 4).map(m =>
+    `<div class="kv">${esc(m.model || "-")}：${m.assets} 张 · ${money(m.cost)}`
+    + `${m.cached ? `（缓存 ${m.cached}）` : ""}</div>`).join("");
+  const scenes = (c.by_scene || []).slice(0, 6).map(s =>
+    `<span class="tag ai">${esc(s.label || s.scene)} ${s.assets}</span>`).join("");
+  $("#costs").innerHTML =
+    `<div class="kv">累计 <b>${t.assets || 0}</b> 张 · 花费 <b>${money(t.cost)}</b> · 实际计费 ${t.billed || 0} 张</div>` +
+    `<div class="kv">缓存命中 <b>${t.cached || 0}</b> 张 · 命中率 <b>${pct}%</b></div>` +
+    `<div class="kv">今日 ${td.assets || 0} 张 · ${money(td.cost)}（缓存命中 ${td.cached || 0}）</div>` +
+    `<div class="bars">${bars}</div>` +
+    (models || `<div class="kv">暂无模型用量</div>`) +
+    (scenes ? `<div class="kv" style="margin-top:6px">场景分布：${scenes}</div>` : "") +
+    `<div class="kv">审核：通过 ${review.approved || 0} · 待审 ${review.pending || 0} · 驳回 ${review.rejected || 0}</div>`;
+}
+
+function renderProgress(s) {
+  const order = ["collect","images","analyze","trend","genimage","review","report","export"];
+  const lis = order.map(k => {
+    const done = s.stages && s.stages[k];
+    const cls = done ? "done" : (k === s.stage ? "now" : "");
+    const err = done && done.error ? "（失败）" : "";
+    return `<li class="${cls}">${k}${err}</li>`;
+  }).join("");
+  $("#prog").innerHTML = s.running ? `<div>运行中：<b>${esc(s.stage || "...")}</b></div><ol>${lis}</ol>`
+    : `<div>最近一次：${esc(s.trace_id || "-")}${s.finished_at ? "，已结束" : ""}</div>` +
+      (s.last_checkpoint && s.last_checkpoint.status !== "done"
+        ? `<button class="mini mini-run" id="btn-resume">↻ 续跑未完成（停在 ${esc(s.last_checkpoint.stage || "?")}）</button>`
+        : "");
+  const resumeBtn = $("#btn-resume");
+  if (resumeBtn) resumeBtn.onclick = async () => {
+    const r = await fetch("/pipeline/resume/" + encodeURIComponent(s.last_checkpoint.trace_id), {method: "POST"});
+    if (!r.ok) {
+      $("#errbox").style.display = "block";
+      $("#errbox").textContent = "续跑失败：" + (await r.text());
+      return;
+    }
+    state.running = true;
+    poll();
+  };
+  $("#errbox").style.display = s.error ? "block" : "none";
+  $("#errbox").textContent = s.error || "";
+  $("#btn-run").disabled = !!s.running;
+  $("#btn-run").textContent = s.running ? "运行中…" : "开始运行";
+  const stopBtn = $("#btn-stop");
+  stopBtn.style.display = s.running ? "" : "none";
+  stopBtn.disabled = !!s.cancelling;
+  stopBtn.textContent = s.cancelling ? "正在停止…（当前一件做完就停）" : "停止采集/生图";
+}
+
+async function stopRun() {
+  const r = await fetch("/api/cancel", {method: "POST"});
+  const data = await r.json().catch(() => ({}));
+  if (!data.ok) {
+    $("#errbox").style.display = "block";
+    $("#errbox").textContent = data.reason || "取消失败";
+    return;
+  }
+  $("#btn-stop").disabled = true;
+  $("#btn-stop").textContent = "正在停止…（当前一件做完就停）";
+  poll();
+}
+
+async function deleteProduct(id, btn) {
+  const pre = await (await fetch(`/api/products/${id}/delete-preview`)).json().catch(() => ({}));
+  let tip = `确定删除这个商品及其图片？\n\n` +
+    `将删除：图片 ${pre.images ?? 0} 张 · 元素 ${pre.elements ?? 0} 条 · ` +
+    `快照 ${pre.snapshots ?? 0} 条 · 已生成图 ${pre.generated ?? 0} 张`;
+  if (pre.generated) tip += "\n\n⚠ 其中有已生成的图（生图是花钱的）";
+  if (!confirm(tip)) return;
+  btn.disabled = true;
+  const r = await fetch(`/api/products/${id}`, {method: "DELETE"});
+  if (!r.ok) { btn.disabled = false; alert("删除失败"); return; }
+  await loadProducts();
+}
+
+async function purgeProducts() {
+  const pv = await (await fetch("/api/products/purge", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({scope: "all", confirm: false}),
+  })).json();
+  const p = pv.preview || {};
+  const tip = `一键删除全部采集数据？\n\n` +
+    `将删除 ${p.products ?? 0} 个商品 · ${p.images ?? 0} 张图片 · ` +
+    `${p.elements ?? 0} 条元素 · ${p.snapshots ?? 0} 条快照 · ${p.generated ?? 0} 张已生成图\n\n` +
+    `不可撤销。建议先备份 hotshot.db。`;
+  if (!confirm(tip)) return;
+  const r = await fetch("/api/products/purge", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({scope: "all", confirm: true}),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) return alert("删除失败");
+  const d = data.deleted || {};
+  alert(`已删除：商品 ${d.products} 个 · 图片 ${d.images} 张（磁盘文件 ${d.files} 个）· ` +
+        `元素 ${d.elements} 条 · 快照 ${d.snapshots} 条 · 已生成图 ${d.generated} 张`);
+  await loadProducts();
+}
+
+// 选品分回填：改算式 / 佣金后补数据 / 老数据入库之前没打过分的，都靠它补齐。
+// 纯读库算分，不调模型、不花钱，幂等（分数没变的行不动）。
+async function rescoreSelection() {
+  const btn = $("#btn-rescore");
+  btn.disabled = true;
+  btn.textContent = "重算中…";
+  try {
+    const r = await (await fetch("/api/selection/rescore", {method: "POST"})).json();
+    await loadProducts();
+    alert(`选品分已重算：看 ${r.scored} 件商品，${r.changed} 件分数有变化。\n\n` +
+          `没跑过「分析」的商品只有佣金口径（卖点因子缺），跑过之后卖点因子会加进来。`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "重算选品分";
+  }
+}
+
+async function poll() {
+  const s = await loadSummary();
+  renderProgress(s);
+  if (s.running) {
+    setTimeout(poll, 2000);
+  } else if (state.running) {
+    state.running = false;
+    await Promise.all([loadProducts(), loadTasks(), loadGuard()]);
+    renderProgress(s);
+  }
+}
+
+$("#runform").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const body = {
+    source: $("#f-source").value,
+    limit: parseInt($("#f-limit").value, 10) || 3,
+    scenes: [...document.querySelectorAll("#f-scenes input:checked")].map(i => i.value),
+    model: $("#f-model").value || null,
+    clean_text: $("#f-clean").checked,
+    use_cache: true,
+    variants: parseInt($("#f-variants").value, 10) || 1,
+    trend_category: $("#f-trend").checked ? $("#f-category").value.trim() : null,
+    style_desc: $("#f-desc").value.trim() || null,
+    creative: $("#f-creative").checked,
+    auto_scene: $("#f-autoscene").checked,
+  };
+  const resp = await fetch("/api/run", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(body),
+  });
+  if (!resp.ok) {
+    $("#errbox").style.display = "block";
+    $("#errbox").textContent = "启动失败：" + (await resp.text());
+    return;
+  }
+  state.running = true;
+  poll();
+});
+
+(async function boot() {
+  // 用 /api/summary 渲染进度：它同时带 last_checkpoint（断点续跑按钮要的数据）
+  const s = await loadSummary();
+  await Promise.all([loadProducts(), loadPricing(), loadTasks(), loadTrends(), loadGuard(), loadCosts()]);
+  renderProgress(s);
+  state.running = s.running;
+  if (state.running) poll();
+  setInterval(async () => {
+    const sum = await loadSummary();
+    if (!sum.running) renderProgress(sum);
+    if (sum.running && !state.running) { state.running = true; poll(); }
+    loadGuard();
+    loadCosts();
+  }, 10000);
+})();
+</script>
+
+
+</body></html>

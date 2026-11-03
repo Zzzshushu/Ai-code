@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提示词模板 · HotShot</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header>
+  <h1>⚡ HotShot 生图工作台</h1>
+  <nav>
+    <a href="index.html">原图</a>
+    <a href="pick.html">选品推荐</a>
+    <a href="gen.html">产图</a>
+    <a href="elements.html">爆款元素</a>
+    <a href="trend.html">热度曲线</a>
+    <a href="prompts.html" class="active">提示词模板</a>
+    <a href="schedules.html">定时任务</a>
+    <a href="settings.html">设置</a>
+  </nav>
+  <div class="badges" id="badges"></div>
+</header>
+
+<div class="tplwrap">
+  <div>
+    <div class="toolbar">
+      <label>类型
+        <select id="flt-kind">
+          <option value="">全部</option>
+          <option value="brief">爆款再创作</option>
+          <option value="creative">借鉴式创作</option>
+          <option value="scene">按场景生图</option>
+        </select>
+      </label>
+      <button class="run mini-run" id="btn-new">＋ 新建模板</button>
+      <span class="count" id="flt-count"></span>
+    </div>
+    <div class="thint tip">
+      生图时按「类目 + 场景」命中模板：<b>类目+场景 &gt; 类目 &gt; 场景 &gt; 通用</b>；
+      命中的模板覆盖内置提示词，停用/删除后自动回退内置，不会中断生图。
+    </div>
+    <div class="tlist" id="tlist"></div>
+  </div>
+
+  <div class="teditor" id="editor">
+    <h2 id="ed-title">新建模板</h2>
+    <label>模板名</label>
+    <input type="text" id="ed-name" placeholder="如：女鞋 · 家居场景">
+    <label>类型</label>
+    <select id="ed-kind">
+      <option value="brief">爆款再创作（整批图 → 一版新图）</option>
+      <option value="creative">借鉴式创作（按场景借鉴生成）</option>
+      <option value="scene">按场景生图（保真换背景）</option>
+    </select>
+    <label>适用类目（留空 = 全类目）</label>
+    <input type="text" id="ed-category" placeholder="如：女鞋 / 保温杯">
+    <label>适用场景（留空 = 全场景）</label>
+    <div id="ed-scene-host">
+      <select id="ed-scene"></select>
+    </div>
+    <label>模板内容</label>
+    <textarea id="ed-content" spellcheck="false"></textarea>
+    <div class="thint" id="ed-hint"></div>
+    <label>备注</label>
+    <input type="text" id="ed-note" placeholder="可留空">
+    <div class="tbtns">
+      <button class="mini ok" id="btn-save">保存</button>
+      <button class="mini" id="btn-preview">预览效果</button>
+      <button class="mini" id="btn-toggle">停用</button>
+      <button class="mini no" id="btn-del">删除</button>
+      <button class="mini" id="btn-cancel">清空</button>
+    </div>
+    <pre class="tprev" id="ed-prev"></pre>
+    <div class="thint" id="ed-msg"></div>
+  </div>
+</div>
+
+<script src="common.js"></script>
+<script src="prompts.js"></script>
+</body>
+</html>

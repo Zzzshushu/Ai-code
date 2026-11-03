@@ -1,0 +1,12 @@
+.git
+.idea
+.vscode
+__pycache__
+*.pyc
+.env
+hotshot.db*
+*.log
+output/
+data-db/
+tests/
+docs/

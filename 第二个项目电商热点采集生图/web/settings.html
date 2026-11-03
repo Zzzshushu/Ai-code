@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设置 · HotShot</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header>
+  <h1>⚡ HotShot 生图工作台</h1>
+  <nav>
+    <a href="index.html">原图</a>
+    <a href="pick.html">选品推荐</a>
+    <a href="gen.html">产图</a>
+    <a href="elements.html">爆款元素</a>
+    <a href="trend.html">热度曲线</a>
+    <a href="prompts.html">提示词模板</a>
+    <a href="schedules.html">定时任务</a>
+    <a href="settings.html" class="active">设置</a>
+  </nav>
+  <div class="badges" id="badges"></div>
+</header>
+
+<div class="page">
+  <div class="thint tip">
+    这里的值优先于 `.env`：表里没存过的项自动回退 `.env` / 内置默认，所以不改就等于没动过。
+  </div>
+
+  <section class="card">
+    <h2>🔌 数据源（暂停 / 恢复）</h2>
+    <div id="sources" class="trendbox"><div class="empty">加载中…</div></div>
+    <div class="thint" id="crawler-status"></div>
+  </section>
+
+  <section class="card">
+    <h2>⚙ 运行默认值</h2>
+    <div class="formgrid">
+      <label>默认数据源<select id="se-default_source"></select></label>
+      <label>默认类目<input type="text" id="se-default_category" placeholder="女鞋"></label>
+      <label>商品数上限<input type="text" id="se-default_limit" placeholder="3"></label>
+      <label>默认生图模型<select id="se-default_model"></select></label>
+      <label>出稿数<input type="text" id="se-default_variants" placeholder="2"></label>
+      <label class="check"><input type="checkbox" id="se-auto_scene"> 默认让模型自动选场景</label>
+    </div>
+    <label class="formlabel">默认场景（关闭自动选场景时用）</label>
+    <div class="scenes" id="se-scenes"></div>
+  </section>
+
+  <section class="card">
+    <h2>💰 预算与限流</h2>
+    <div class="formgrid">
+      <label>每日生图上限（张，0 = 不限）<input type="text" id="se-daily_limit" placeholder="200"></label>
+      <label>每日金额上限（元，0 = 不限）<input type="text" id="se-daily_cost_limit" placeholder="30"></label>
+      <label>生图 QPS（0 = 不限速）<input type="text" id="se-image_qps" placeholder="1.0"></label>
+      <label>连续失败熔断阈值<input type="text" id="se-breaker_threshold" placeholder="3"></label>
+      <label>选品阈值（0 = 不筛）<input type="text" id="se-min_match_score" placeholder="0"></label>
+    </div>
+    <div class="thint">选品分低于该值就不生图。分数 = 佣金规模(0.65) + 佣金率(0.20) + 卖点丰富度(0.15)，再乘「同价位竞品密度」折扣
+      （同源同品类里价格在 ±30% 内的候选越多越低；缺价的商品退回整个品类口径），
+      全程只用佣金/销量/卖点条数这些确定性数据，同一件货重算分数不变（旧算法按「卖点有几个」打分，已废弃）。<br>
+      每个商品卡上的蓝色徽标就是分数，悬停看分项明细。库里实测：头部 ~53 分、中位 ~22 分、长尾 1 分以下，
+      所以阈值建议从 20 起试——填 60 会把所有商品都筛掉。</div>
+    <div class="thint" id="se-score-dist"></div>
+  </section>
+
+  <section class="card">
+    <h2>🛡 内容安全（敏感词）</h2>
+    <label class="formlabel">自定义敏感词（一行一个）</label>
+    <textarea id="se-sensitive_words" rows="6" spellcheck="false"
+      placeholder="每行一个词；命中提示词会跳过该次生图，命中商品标题只写告警不丢商品"></textarea>
+    <div class="thint" id="se-words-hint"></div>
+  </section>
+
+  <div class="tbtns" style="margin-bottom:24px">
+    <button class="run mini-run" id="btn-save">保存设置</button>
+    <button class="mini" id="btn-reload">放弃修改</button>
+    <span class="thint" id="se-msg"></span>
+  </div>
+</div>
+
+<script src="common.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

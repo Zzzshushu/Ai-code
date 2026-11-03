@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产图 · HotShot</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header>
+  <h1>⚡ HotShot 生图工作台</h1>
+  <nav>
+    <a href="index.html">原图</a>
+    <a href="pick.html">选品推荐</a>
+    <a href="gen.html" class="active">产图</a>
+    <a href="elements.html">爆款元素</a>
+    <a href="trend.html">热度曲线</a>
+    <a href="prompts.html">提示词模板</a>
+    <a href="schedules.html">定时任务</a>
+    <a href="settings.html">设置</a>
+  </nav>
+  <div class="badges" id="badges"></div>
+</header>
+
+<div class="page">
+  <div class="toolbar">
+    <label>状态
+      <select id="flt-status">
+        <option value="">全部</option>
+        <option value="ok">通过</option>
+        <option value="blocked">拦截</option>
+        <option value="failed">失败</option>
+      </select>
+    </label>
+    <label>场景
+      <select id="flt-scene"><option value="">全部</option></select>
+    </label>
+    <label>审核
+      <select id="flt-review">
+        <option value="">全部</option>
+        <option value="pending">待审</option>
+        <option value="approved">已通过</option>
+        <option value="rejected">已驳回</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="flt-picked"> 仅看已挑选</label>
+    <input type="search" id="flt-q" placeholder="搜索商品标题…">
+    <button class="run mini-run" id="btn-export">导出所选（zip）</button>
+    <span class="count" id="flt-count"></span>
+    <span class="count" id="flt-approved"></span>
+  </div>
+  <div class="export-info" id="export-info"></div>
+  <div class="gallery" id="gallery"></div>
+</div>
+
+<div id="lightbox" onclick="if(event.target===this)hideLightbox()">
+  <img id="lb-img" src="" alt="">
+  <div class="meta" id="lb-meta"></div>
+  <pre id="lb-prompt"></pre>
+  <div class="close"><span onclick="hideLightbox()">关闭</span></div>
+</div>
+
+<script src="common.js"></script>
+<script src="gen.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选品推荐 · HotShot</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header>
+  <h1>⚡ HotShot 生图工作台</h1>
+  <nav>
+    <a href="index.html">原图</a>
+    <a href="pick.html" class="active">选品推荐</a>
+    <a href="gen.html">产图</a>
+    <a href="elements.html">爆款元素</a>
+    <a href="trend.html">热度曲线</a>
+    <a href="prompts.html">提示词模板</a>
+    <a href="schedules.html">定时任务</a>
+    <a href="settings.html">设置</a>
+  </nav>
+  <div class="badges" id="badges"></div>
+</header>
+
+<div class="layout">
+  <main>
+    <div class="toolbar">
+      <label>平台
+        <select id="f-platform"><option value="">全部</option></select>
+      </label>
+      <label>品类
+        <select id="f-cat"><option value="">全部</option></select>
+      </label>
+      <label>推荐件数 <input type="number" id="f-limit" min="1" max="50" value="10" style="width:64px"
+              title="每组推荐几件。分组之后各组分别取，跨平台/跨品类不混排。"></label>
+      <label>选品分 ≥ <input type="number" id="f-minscore" min="0" step="1" placeholder="跟随设置" style="width:88px"
+              title="留空 = 跟生图阶段的跳过阈值一致（设置页的 min_match_score）。"></label>
+      <label class="check"><input type="checkbox" id="f-proxy"
+              title="京东联盟不返回销量，只有累计评论数；乘出来的佣金规模只是代理值，默认换下。"> 保留代理口径（评论数当销量）</label>
+      <button class="mini" id="btn-refresh" type="button">刷新</button>
+      <span class="count" id="p-count"></span>
+    </div>
+    <div id="notes"></div>
+    <div id="recs"></div>
+  </main>
+
+  <aside>
+    <section class="card">
+      <h2>📐 选品分怎么算的</h2>
+      <div id="formula" class="guardbox"></div>
+      <div style="height:10px"></div>
+      <button class="mini" id="btn-rescore" type="button"
+              title="按佣金/销量/卖点条数重算全部商品的选品分：不调模型、不花钱，分数没变的行不动。">重算选品分</button>
+      <div class="thint" id="dist" style="margin-top:8px"></div>
+    </section>
+    <section class="card">
+      <h2>🔍 被换下的都是什么</h2>
+      <div class="guardbox" id="excl-help"></div>
+    </section>
+  </aside>
+</div>
+
+<script src="common.js"></script>
+<script src="pick.js"></script>
+</body></html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>定时任务 · HotShot</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header>
+  <h1>⚡ HotShot 生图工作台</h1>
+  <nav>
+    <a href="index.html">原图</a>
+    <a href="pick.html">选品推荐</a>
+    <a href="gen.html">产图</a>
+    <a href="elements.html">爆款元素</a>
+    <a href="trend.html">热度曲线</a>
+    <a href="prompts.html">提示词模板</a>
+    <a href="schedules.html" class="active">定时任务</a>
+    <a href="settings.html">设置</a>
+  </nav>
+  <div class="badges" id="badges"></div>
+</header>
+
+<div class="tplwrap">
+  <div>
+    <div class="toolbar">
+      <button class="run mini-run" id="btn-new">＋ 新建定时任务</button>
+      <button class="mini" id="btn-refresh">刷新</button>
+      <span class="count" id="flt-count"></span>
+    </div>
+    <div class="thint tip">
+      到点自动跑一轮管线（与页面「开始运行」同一条流程，不会再开一份）；
+      正在跑其他任务时本轮顺延 5 分钟。服务停机期间错过的间隔任务，重启后会补跑一次。
+    </div>
+    <div class="tlist" id="slist"></div>
+  </div>
+
+  <div class="teditor">
+    <h2 id="ed-title">新建定时任务</h2>
+    <label>任务名</label>
+    <input type="text" id="se-name" placeholder="如：每天早八点出图">
+    <label>任务类型</label>
+    <select id="se-action">
+      <option value="pipeline">管线（采集 + 分析 + 生图）</option>
+      <option value="snapshot">热度快照（仅采集 + 价格 + 评价数）</option>
+    </select>
+    <label>每隔多少分钟跑一次（0 = 不用间隔）</label>
+    <input type="text" id="se-every" placeholder="如 60">
+    <label>每天定点（逗号分隔，可留空）</label>
+    <input type="text" id="se-daily" placeholder="如 09:30,18:30">
+    <label>数据源</label>
+    <select id="se-source"></select>
+    <label>商品数上限</label>
+    <input type="text" id="se-limit" placeholder="3">
+    <label>品类</label>
+    <input type="text" id="se-category" placeholder="如：女鞋">
+    <div id="snapshot-fields">
+      <label>排序口径（快照用「销量」，位次变化即热度信号）</label>
+      <select id="se-sort">
+        <option value="sales">销量从高到低（推荐）</option>
+        <option value="default">综合排序</option>
+      </select>
+      <label class="check"><input type="checkbox" id="se-withprice" checked> 用浏览器渲染补齐价格（默认开启）</label>
+    </div>
+    <div id="pipeline-fields">
+      <label>需求描述</label>
+      <input type="text" id="se-desc" placeholder="如：厚底休闲女鞋，简约百搭">
+      <label>场景（多选，仅在关闭自动选场景时生效）</label>
+      <div class="scenes" id="se-scenes"></div>
+      <label class="check"><input type="checkbox" id="se-creative"> 借鉴式创作（采集爆款参考图 + 需求描述）</label>
+      <label class="check"><input type="checkbox" id="se-brief"> 爆款再创作（整批参考图出一版新图）</label>
+      <label class="check"><input type="checkbox" id="se-autoscene"> 让模型自动选场景</label>
+    </div>
+    <label class="check"><input type="checkbox" id="se-enabled"> 启用</label>
+    <div class="tbtns">
+      <button class="mini ok" id="btn-save">保存</button>
+      <button class="mini" id="btn-run-now">立即执行</button>
+      <button class="mini" id="btn-toggle">停用</button>
+      <button class="mini no" id="btn-del">删除</button>
+      <button class="mini" id="btn-cancel">清空</button>
+    </div>
+    <div class="thint" id="ed-msg"></div>
+  </div>
+</div>
+
+<script src="common.js"></script>
+<script src="schedules.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# 运行依赖（Python 3.10+，实测 3.12）
+fastapi>=0.110
+uvicorn>=0.27
+pydantic>=2.6
+sqlalchemy>=2.0
+requests>=2.31
+httpx>=0.27          # suning / jd_union 数据源（httpx + 自签）
+pillow>=10.0
+numpy>=1.26
+langgraph>=0.2       # 管线编排；缺失时 pipeline.run 自动回退顺序执行
+
+# 可选增强：包装文字擦除的 OpenCV Telea 修复（缺失时自动退回插值填充）
+# opencv-python-headless>=4.9
